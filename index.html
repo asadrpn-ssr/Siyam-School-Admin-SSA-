@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>SCHOOL ADMIN - SIYAM AHMED</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #2c3e50; color: white; text-align: center; margin: 0; }
+        .page { display: none; padding: 20px; }
+        .active { display: block; }
+        .btn { padding: 10px 15px; margin: 5px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .btn-green { background: #27ae60; color: white; }
+        .btn-blue { background: #2980b9; color: white; }
+        .btn-red { background: #e74c3c; color: white; }
+        .btn-orange { background: #f39c12; color: white; }
+        .btn-select { background: #9b59b6; color: white; }
+        
+        .header-top { display: flex; align-items: center; padding: 15px 20px; background: #34495e; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .header-top h1 { margin: 0 auto; text-align: center; font-size: 28px; color: #1abc9c; letter-spacing: 2px; }
+
+        .menu-container { position: absolute; right: 20px; }
+        .three-dot { font-size: 30px; cursor: pointer; padding: 5px; }
+        .dropdown-content { display: none; position: absolute; right: 0; background-color: #ffffff; min-width: 180px; box-shadow: 0px 8px 16px rgba(0,0,0,0.2); z-index: 100; border-radius: 5px; }
+        .dropdown-content button { color: #333; padding: 12px 16px; display: block; width: 100%; border: none; background: none; text-align: left; cursor: pointer; border-bottom: 1px solid #eee; }
+        .show { display: block; }
+
+        /* Find/Search Session Style */
+        .search-panel { background: #34495e; padding: 15px; border-radius: 10px; margin: 15px auto; width: 90%; border: 1px solid #1abc9c; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+        .search-panel input { padding: 8px; border-radius: 4px; border: none; width: 120px; }
+
+        .batch-panel { background: #16a085; padding: 10px; border-radius: 10px; margin: 10px auto; width: 90%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+
+        table { width: 95%; margin: 20px auto; background: white; color: black; border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+        th, td { border: 1px solid #ddd; padding: 12px; }
+        th { background: #f2f2f2; }
+        input[type="checkbox"] { transform: scale(1.5); cursor: pointer; }
+        
+        .card { background: #ecf0f1; color: black; padding: 20px; border-radius: 10px; width: fit-content; margin: 10px auto; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); }
+        .modal-content { background: white; color: black; margin: 10% auto; padding: 25px; border-radius: 12px; width: 320px; text-align: left; position: relative; }
+        .close-btn { background: #e74c3c; color: white; width: 100%; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-top">
+        <h1>SCHOOL ADMIN</h1>
+        <div class="menu-container">
+            <div class="three-dot" onclick="toggleMenu()">⋮</div>
+            <div id="myDropdown" class="dropdown-content">
+                <button onclick="showStats()">📈 View Stats</button>
+                <button onclick="likeSite()">❤️ Like Website</button>
+                <button onclick="showDev()">👤 About Developer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="landing" class="page active">
+        <p style="margin-top: 20px;">System by <b>SIYAM AHMED</b></p>
+        <div style="margin-top: 60px;">
+            <button class="btn btn-green" style="width: 280px; padding: 20px;" onclick="showPage('month-page')">PAYMENT SESSION</button><br><br>
+            <button class="btn btn-blue" style="width: 280px; padding: 20px;" onclick="showPage('master-page')">MANAGE STUDENTS</button>
+        </div>
+    </div>
+
+    <div id="master-page" class="page">
+        <h2>Manage Students</h2>
+        <div class="card">
+            <input type="text" id="m-name" placeholder="Name">
+            <input type="text" id="m-roll" placeholder="Roll" style="width: 60px;">
+            <input type="text" id="m-class" placeholder="Class" style="width: 60px;">
+            <input type="number" id="m-fee" placeholder="Fee" style="width: 80px;">
+            <button class="btn btn-green" onclick="addStudent()">Add Student</button>
+        </div>
+
+        <div class="search-panel">
+            <span style="font-weight:bold; color:#1abc9c;">FIND:</span>
+            <input type="text" id="find-m-id" placeholder="Search ID" onkeyup="renderMaster()">
+            <input type="text" id="find-m-roll" placeholder="Search Roll" onkeyup="renderMaster()">
+            <input type="text" id="find-m-class" placeholder="Search Class" onkeyup="renderMaster()">
+            <button class="btn btn-red" onclick="clearSearch('master')">Clear</button>
+        </div>
+
+        <div class="batch-panel">
+            <button class="btn btn-select" id="master-select-btn" onclick="selectAll('master-check', 'master-select-btn')">Select All</button>
+            <button class="btn btn-red" onclick="deleteSelected()">Delete Selected</button>
+        </div>
+
+        <table>
+            <thead><tr><th>Select</th><th>ID</th><th>Name</th><th>Roll</th><th>Class</th><th>Fee</th></tr></thead>
+            <tbody id="master-body"></tbody>
+        </table>
+        <button class="btn btn-red" onclick="showPage('landing')">Back</button>
+    </div>
+
+    <div id="month-page" class="page">
+        <h2>Select Month</h2>
+        <div id="month-btns"></div>
+        <button class="btn btn-red" onclick="showPage('landing')">Back</button>
+    </div>
+
+    <div id="pay-view" class="page">
+        <h2 id="pay-title"></h2>
+        
+        <div class="search-panel">
+            <span style="font-weight:bold; color:#1abc9c;">FIND:</span>
+            <input type="text" id="find-p-id" placeholder="Search ID" onkeyup="renderPayTable()">
+            <input type="text" id="find-p-roll" placeholder="Search Roll" onkeyup="renderPayTable()">
+            <input type="text" id="find-p-class" placeholder="Search Class" onkeyup="renderPayTable()">
+            <button class="btn btn-red" onclick="clearSearch('pay')">Clear</button>
+        </div>
+
+        <div class="batch-panel">
+            <button class="btn btn-select" id="pay-select-btn" onclick="selectAll('pay-check', 'pay-select-btn')">Select All</button>
+            <button class="btn btn-green" onclick="batchPay(true)">Mark Paid ✅</button>
+            <button class="btn btn-orange" onclick="batchPay(false)">Mark Unpaid ❌</button>
+        </div>
+
+        <table>
+            <thead><tr><th>Select</th><th>ID</th><th>Name</th><th>Roll</th><th>Class</th><th>Status</th></tr></thead>
+            <tbody id="pay-body"></tbody>
+        </table>
+        <button class="btn btn-red" onclick="showPage('month-page')">Back</button>
+    </div>
+
+    <div id="dev-modal" class="modal"><div class="modal-content"><h3>Developer Info</h3><p><b>Name:</b> Siyam Ahmed</p><p><b>Age:</b> <span id="dev-age"></span> Years</p><p><b>Class:</b> 8</p><p><b>Father:</b> Asad Ahmed</p><p><b>Village:</b> Dhamaura</p><p><b>District:</b> Brahmanbaria</p><button class="btn close-btn" onclick="closeModal('dev-modal')">Close</button></div></div>
+    <div id="stats-modal" class="modal"><div class="modal-content"><h3>Stats</h3><p>Views: <span id="view-count">0</span></p><p>Likes: ❤️ <span id="like-count">0</span></p><button class="btn close-btn" onclick="closeModal('stats-modal')">Close</button></div></div>
+
+    <script>
+        let students = JSON.parse(localStorage.getItem('s_students')) || [];
+        let payments = JSON.parse(localStorage.getItem('s_payments')) || {};
+        let siteStats = JSON.parse(localStorage.getItem('s_stats')) || { views: 0, likes: 0 };
+        let activeMonth = "";
+
+        window.onload = () => { siteStats.views++; saveStats(); if(students.length > 0) renderMaster(); };
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'master-page') renderMaster();
+            if(id === 'month-page') renderMonths();
+        }
+
+        function clearSearch(type) {
+            if(type === 'master') {
+                document.getElementById('find-m-id').value = '';
+                document.getElementById('find-m-roll').value = '';
+                document.getElementById('find-m-class').value = '';
+                renderMaster();
+            } else {
+                document.getElementById('find-p-id').value = '';
+                document.getElementById('find-p-roll').value = '';
+                document.getElementById('find-p-class').value = '';
+                renderPayTable();
+            }
+        }
+
+        function selectAll(className, btnId) {
+            let checkboxes = document.querySelectorAll('.' + className);
+            let btn = document.getElementById(btnId);
+            let anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
+            checkboxes.forEach(cb => cb.checked = anyUnchecked);
+            btn.innerText = anyUnchecked ? "Unselect All" : "Select All";
+        }
+
+        function renderMaster() {
+            let fId = document.getElementById('find-m-id').value.toLowerCase();
+            let fRoll = document.getElementById('find-m-roll').value.toLowerCase();
+            let fClass = document.getElementById('find-m-class').value.toLowerCase();
+            let h = "";
+            students.forEach(s => {
+                if(s.id.toString().includes(fId) && s.roll.toString().includes(fRoll) && s.cls.toLowerCase().includes(fClass)) {
+                    h += `<tr><td><input type="checkbox" class="master-check" data-id="${s.id}"></td>
+                    <td>${s.id}</td><td>${s.name}</td><td>${s.roll}</td><td>${s.cls}</td><td>${s.fee}</td></tr>`;
+                }
+            });
+            document.getElementById('master-body').innerHTML = h;
+            document.getElementById('master-select-btn').innerText = "Select All";
+        }
+
+        function addStudent() {
+            let n = document.getElementById('m-name').value, r = document.getElementById('m-roll').value, c = document.getElementById('m-class').value, f = document.getElementById('m-fee').value;
+            if(!n || !r) return alert("Nam o Roll din!");
+            students.push({id: Math.floor(1000 + Math.random() * 9000), name: n, roll: r, cls: c, fee: f});
+            saveData(); renderMaster();
+        }
+
+        function deleteSelected() {
+            let selected = Array.from(document.querySelectorAll('.master-check:checked')).map(cb => cb.dataset.id);
+            if(selected.length === 0) return alert("Select students!");
+            if(confirm("Delete " + selected.length + " students?")) {
+                students = students.filter(s => !selected.includes(s.id.toString()));
+                saveData(); renderMaster();
+            }
+        }
+
+        function renderMonths() {
+            let ms = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            let h = "";
+            ms.forEach(m => h += `<button class="btn btn-blue" style="width: 120px;" onclick="openPay('${m}')">${m}</button>`);
+            document.getElementById('month-btns').innerHTML = h;
+        }
+
+        function openPay(m) { activeMonth = m; document.getElementById('pay-title').innerText = m + " Collection"; showPage('pay-view'); renderPayTable(); }
+
+        function renderPayTable() {
+            let fId = document.getElementById('find-p-id').value.toLowerCase();
+            let fRoll = document.getElementById('find-p-roll').value.toLowerCase();
+            let fClass = document.getElementById('find-p-class').value.toLowerCase();
+            let h = "";
+            students.forEach(s => {
+                if(s.id.toString().includes(fId) && s.roll.toString().includes(fRoll) && s.cls.toLowerCase().includes(fClass)) {
+                    let key = s.id + "_" + activeMonth;
+                    let d = payments[key] || {paid: false};
+                    h += `<tr><td><input type="checkbox" class="pay-check" data-id="${s.id}"></td>
+                    <td>${s.id}</td><td>${s.name}</td><td>${s.roll}</td><td>${s.cls}</td>
+                    <td style="color:${d.paid?'green':'red'}"><b>${d.paid?'Paid':'Unpaid'}</b></td></tr>`;
+                }
+            });
+            document.getElementById('pay-body').innerHTML = h;
+            document.getElementById('pay-select-btn').innerText = "Select All";
+        }
+
+        function batchPay(status) {
+            let selected = Array.from(document.querySelectorAll('.pay-check:checked')).map(cb => cb.dataset.id);
+            if(selected.length === 0) return alert("Select students!");
+            selected.forEach(id => {
+                let student = students.find(s => s.id.toString() === id);
+                payments[id + "_" + activeMonth] = { amt: student.fee, paid: status };
+            });
+            saveData(); renderPayTable();
+        }
+
+        function toggleMenu() { document.getElementById("myDropdown").classList.toggle("show"); }
+        function showDev() { 
+            let birth = new Date("2012-08-15");
+            let age = new Date().getFullYear() - birth.getFullYear();
+            if (new Date() < new Date(new Date().getFullYear(), 7, 15)) age--;
+            document.getElementById('dev-age').innerText = age;
+            document.getElementById('dev-modal').style.display = "block"; 
+        }
+        function showStats() { document.getElementById('view-count').innerText = siteStats.views; document.getElementById('like-count').innerText = siteStats.likes; document.getElementById('stats-modal').style.display = "block"; }
+        function likeSite() { siteStats.likes++; saveStats(); alert("Liked! ❤️"); }
+        function closeModal(id) { document.getElementById(id).style.display = "none"; }
+        function saveData() { localStorage.setItem('s_students', JSON.stringify(students)); localStorage.setItem('s_payments', JSON.stringify(payments)); }
+        function saveStats() { localStorage.setItem('s_stats', JSON.stringify(siteStats)); }
+    </script>
+</body>
+</html>
